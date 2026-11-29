@@ -1,12 +1,14 @@
 import { SendHorizontal } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Alert } from '../../../components/Alert'
+import { CommonButton } from '../../../components/CommonButton'
 import { cx } from '../../../lib/cx'
 import { joinText } from '../../../lib/text'
 import { RecordingTimer } from '../../voice/components/RecordingTimer'
 import { VoiceButton } from '../../voice/components/VoiceButton'
 import { useVoiceTranscription } from '../../voice/hooks/useVoiceTranscription'
 import type { VoiceResult } from '../../voice/voice.types'
+import { MESSAGE_CONTENT_MAX_LENGTH } from '../messages.constants'
 import type { CreateMessageInput } from '../messages.types'
 
 const MAX_TEXTAREA_HEIGHT_PX = 192
@@ -100,6 +102,7 @@ export function Composer({ onSend, disabled = false }: ComposerProps) {
           onChange={(event) => handleChange(event.target.value)}
           onKeyDown={handleKeyDown}
           readOnly={isRecording}
+          maxLength={MESSAGE_CONTENT_MAX_LENGTH}
           rows={1}
           aria-label="Message"
           placeholder={isRecording ? 'Listening…' : 'Type a message, or tap the mic and speak'}
@@ -110,15 +113,16 @@ export function Composer({ onSend, disabled = false }: ComposerProps) {
         />
         {voice.status === 'recording' && voice.startedAt !== null && <RecordingTimer startedAt={voice.startedAt} />}
         <VoiceButton status={voice.status} onStart={voice.start} onStop={voice.stop} disabled={disabled} />
-        <button
-          type="button"
+        <CommonButton
+          variant="primary"
+          size="iconLg"
+          rounded="full"
           onClick={() => void submit()}
           disabled={!canSend}
           aria-label="Send message"
-          className="shrink-0 rounded-full bg-primary p-2 text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
         >
           <SendHorizontal className="size-5" />
-        </button>
+        </CommonButton>
       </div>
 
       <p className="mt-1.5 px-1 text-xs text-fg-muted">

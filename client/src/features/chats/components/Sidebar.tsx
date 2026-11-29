@@ -1,8 +1,10 @@
 import { AudioLines, Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { Alert } from '../../../components/Alert'
+import { commonButtonClass } from '../../../components/commonButton.styles'
+import { StatusMessage } from '../../../components/StatusMessage'
 import { cx } from '../../../lib/cx'
-import { errorMessage } from '../../../lib/http'
+import { errorMessage } from '../../../lib/errors'
 import { useChats, useDeleteChat, useRenameChat } from '../chats.queries'
 import { ChatListItem } from './ChatListItem'
 
@@ -12,19 +14,20 @@ interface SidebarProps {
   onClose: () => void
 }
 
+// Chat history: "New chat" plus the list of chats, each with rename and delete.
 export function Sidebar({ activeChatId, isOpen, onClose }: SidebarProps) {
   const navigate = useNavigate()
   const chats = useChats()
-  const renameChat = useRenameChat()
-  const deleteChat = useDeleteChat()
+  const renameMutation = useRenameChat()
+  const deleteMutation = useDeleteChat()
 
   function handleDelete(chatId: string) {
     // Leave the chat first, so its conversation doesn't refetch a deleted chat (404).
     if (chatId === activeChatId) navigate('/')
-    deleteChat.mutate(chatId)
+    deleteMutation.mutate(chatId)
   }
 
-  const mutationError = renameChat.error ?? deleteChat.error
+  const mutationError = renameMutation.error ?? deleteMutation.error
 
   return (
     <>
@@ -43,11 +46,7 @@ export function Sidebar({ activeChatId, isOpen, onClose }: SidebarProps) {
         </div>
 
         <div className="px-3 pb-3">
-          <Link
-            to="/"
-            onClick={onClose}
-            className="flex items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover"
-          >
+          <Link to="/" onClick={onClose} className={cx(commonButtonClass({ rounded: 'lg' }), 'w-full')}>
             <Plus className="size-4" />
             New chat
           </Link>
@@ -58,24 +57,25 @@ export function Sidebar({ activeChatId, isOpen, onClose }: SidebarProps) {
             <Alert
               className="mb-2"
               onDismiss={() => {
-                renameChat.reset()
-                deleteChat.reset()
+                renameMutation.reset()
+                deleteMutation.reset()
               }}
             >
               {errorMessage(mutationError)}
             </Alert>
           )}
-          {chats.isPending && <p className="px-3 py-2 text-sm text-fg-muted">Loading chats…</p>}
+          {chats.isPending && <StatusMessage>Loading chats…</StatusMessage>}
           {chats.isError && <Alert>Could not load chats: {errorMessage(chats.error)}</Alert>}
-          {chats.data?.length === 0 && <p className="px-3 py-2 text-sm text-fg-muted">No chats yet.</p>}
+          {chats.data?.length === 0 && <StatusMessage>No chats yet.</StatusMessage>}
 
           <ul className="flex flex-col gap-0.5">
             {chats.data?.map((chat) => (
               <li key={chat.id}>
                 <ChatListItem
                   chat={chat}
+                  isDeleting={deleteMutation.isPending && deleteMutation.variables === chat.id}
                   onNavigate={onClose}
-                  onRename={(name) => renameChat.mutate({ chatId: chat.id, name })}
+                  onRename={(name) => renameMutation.mutate({ chatId: chat.id, name })}
                   onDelete={() => handleDelete(chat.id)}
                 />
               </li>

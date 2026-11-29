@@ -1,8 +1,9 @@
 import { Mic, Pencil } from 'lucide-react'
+import { CommonButton } from '../../../components/CommonButton'
 import { cx } from '../../../lib/cx'
-import { formatDuration } from '../../../lib/text'
+import { formatDuration } from '../../../lib/format'
 import { SpeakButton } from '../../speech/components/SpeakButton'
-import type { SpeechTarget } from '../../speech/speechPlayer'
+import type { SpeechTarget } from '../../speech/speech.types'
 import type { Message } from '../messages.types'
 
 interface MessageBubbleProps {
@@ -47,15 +48,10 @@ export function MessageBubble({ message, onEdit, speech }: MessageBubbleProps) {
           {speech && <SpeakButton {...speech} />}
           <VoiceBadge message={message} />
           {onEdit && (
-            <button
-              type="button"
-              onClick={onEdit}
-              className="inline-flex items-center gap-1 rounded hover:text-fg"
-              aria-label="Edit last message"
-            >
+            <CommonButton variant="link" size="inline" onClick={onEdit} aria-label="Edit last message">
               <Pencil className="size-3" />
               Edit
-            </button>
+            </CommonButton>
           )}
         </div>
       )}

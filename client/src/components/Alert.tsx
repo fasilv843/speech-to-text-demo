@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cx } from '../lib/cx'
+import { CommonButton } from './CommonButton'
 
 type AlertTone = 'danger' | 'warning' | 'info'
 
@@ -25,9 +26,9 @@ export function Alert({ tone = 'danger', children, onDismiss, className }: Alert
     >
       <div className="flex-1">{children}</div>
       {onDismiss && (
-        <button type="button" onClick={onDismiss} aria-label="Dismiss" className="rounded p-0.5 hover:opacity-70">
+        <CommonButton variant="bare" size="iconXs" onClick={onDismiss} aria-label="Dismiss">
           <X className="size-4" />
-        </button>
+        </CommonButton>
       )}
     </div>
   )

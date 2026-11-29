@@ -1,5 +1,12 @@
 import { API_BASE_URL } from '../config/env'
 
+// Status codes the client checks for by name.
+export const HTTP_STATUS = {
+  NO_CONTENT: 204,
+  BAD_REQUEST: 400,
+  NOT_FOUND: 404,
+} as const
+
 export class HttpError extends Error {
   readonly status: number
 
@@ -35,7 +42,7 @@ async function request<TResponse>(path: string, init?: RequestInit): Promise<TRe
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },
   })
-  if (response.status === 204) {
+  if (response.status === HTTP_STATUS.NO_CONTENT) {
     return undefined as TResponse
   }
   return (await response.json()) as TResponse
@@ -60,8 +67,4 @@ export async function getBlob(path: string): Promise<Blob> {
 
 export function deleteRequest(path: string): Promise<void> {
   return request<void>(path, { method: 'DELETE' })
-}
-
-export function errorMessage(err: unknown): string {
-  return err instanceof Error ? err.message : 'Something went wrong'
 }

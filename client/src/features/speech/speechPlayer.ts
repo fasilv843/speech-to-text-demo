@@ -1,21 +1,8 @@
-import { errorMessage } from '../../lib/http'
+import { errorMessage } from '../../lib/errors'
 import { fetchMessageSpeech } from './speech.api'
+import type { SpeechState, SpeechTarget } from './speech.types'
 
 // One player for the whole app: starting a message stops whatever else is playing.
-
-export type SpeechStatus = 'idle' | 'loading' | 'playing'
-
-export interface SpeechState {
-  messageId: string | null
-  status: SpeechStatus
-  error: { messageId: string; message: string } | null
-}
-
-export interface SpeechTarget {
-  chatId: string
-  messageId: string
-  version: string // changes when the message is edited (its updatedAt)
-}
 
 let state: SpeechState = { messageId: null, status: 'idle', error: null }
 const listeners = new Set<() => void>()

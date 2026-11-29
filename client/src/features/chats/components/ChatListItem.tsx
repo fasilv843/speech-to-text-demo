@@ -1,12 +1,15 @@
 import { Check, Pencil, Trash2, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { NavLink } from 'react-router'
+import { CommonButton } from '../../../components/CommonButton'
 import { cx } from '../../../lib/cx'
+import { CHAT_NAME_MAX_LENGTH } from '../chats.constants'
 import type { Chat } from '../chats.types'
-import { chatTitle } from '../chats.types'
+import { chatTitle } from '../chats.utils'
 
 interface ChatListItemProps {
   chat: Chat
+  isDeleting: boolean // the delete request for this chat is in flight
   onNavigate: () => void
   onRename: (name: string) => void
   onDelete: () => void
@@ -14,11 +17,11 @@ interface ChatListItemProps {
 
 type Mode = 'view' | 'rename' | 'confirmDelete'
 
-const iconButton = 'rounded p-1 text-fg-muted hover:bg-secondary-hover hover:text-fg'
-
-export function ChatListItem({ chat, onNavigate, onRename, onDelete }: ChatListItemProps) {
+// One row of the sidebar: a link to the chat, with inline rename and delete confirmation.
+export function ChatListItem({ chat, isDeleting, onNavigate, onRename, onDelete }: ChatListItemProps) {
   const [mode, setMode] = useState<Mode>('view')
   const [name, setName] = useState('')
+  const title = chatTitle(chat)
 
   function startRename() {
     setName(chat.name ?? '')
@@ -39,17 +42,17 @@ export function ChatListItem({ chat, onNavigate, onRename, onDelete }: ChatListI
           value={name}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => event.key === 'Escape' && setMode('view')}
-          maxLength={100}
+          maxLength={CHAT_NAME_MAX_LENGTH}
           autoFocus
           aria-label="Chat name"
           className="min-w-0 flex-1 rounded border border-line-strong bg-surface px-2 py-1 text-sm text-fg outline-none focus:border-primary"
         />
-        <button type="submit" className={iconButton} aria-label="Save name">
+        <CommonButton type="submit" variant="ghost" size="iconSm" aria-label="Save name">
           <Check className="size-4" />
-        </button>
-        <button type="button" onClick={() => setMode('view')} className={iconButton} aria-label="Cancel rename">
+        </CommonButton>
+        <CommonButton variant="ghost" size="iconSm" onClick={() => setMode('view')} aria-label="Cancel rename">
           <X className="size-4" />
-        </button>
+        </CommonButton>
       </form>
     )
   }
@@ -57,17 +60,19 @@ export function ChatListItem({ chat, onNavigate, onRename, onDelete }: ChatListI
   if (mode === 'confirmDelete') {
     return (
       <div className="flex items-center gap-2 rounded-lg border border-danger-line bg-danger-soft px-2 py-1.5 text-sm text-danger-fg">
-        <span className="min-w-0 flex-1 truncate">Delete “{chatTitle(chat)}”?</span>
-        <button
-          type="button"
-          onClick={onDelete}
-          className="rounded bg-danger px-2 py-0.5 text-xs font-medium text-on-danger hover:bg-danger-hover"
+        <span className="min-w-0 flex-1 truncate">Delete “{title}”?</span>
+        <CommonButton variant="danger" size="xs" onClick={onDelete} disabled={isDeleting}>
+          {isDeleting ? 'Deleting…' : 'Delete'}
+        </CommonButton>
+        <CommonButton
+          variant="ghost"
+          size="iconSm"
+          onClick={() => setMode('view')}
+          disabled={isDeleting}
+          aria-label="Cancel delete"
         >
-          Delete
-        </button>
-        <button type="button" onClick={() => setMode('view')} className={iconButton} aria-label="Cancel delete">
           <X className="size-4" />
-        </button>
+        </CommonButton>
       </div>
     )
   }
@@ -84,20 +89,27 @@ export function ChatListItem({ chat, onNavigate, onRename, onDelete }: ChatListI
           )
         }
       >
-        {chatTitle(chat)}
+        {title}
       </NavLink>
       <div className="absolute inset-y-0 right-1 flex items-center gap-0.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
-        <button type="button" onClick={startRename} className={iconButton} aria-label={`Rename ${chatTitle(chat)}`}>
+        <CommonButton
+          variant="ghost"
+          size="iconSm"
+          onClick={startRename}
+          disabled={isDeleting}
+          aria-label={`Rename ${title}`}
+        >
           <Pencil className="size-3.5" />
-        </button>
-        <button
-          type="button"
+        </CommonButton>
+        <CommonButton
+          variant="ghost"
+          size="iconSm"
           onClick={() => setMode('confirmDelete')}
-          className={iconButton}
-          aria-label={`Delete ${chatTitle(chat)}`}
+          disabled={isDeleting}
+          aria-label={`Delete ${title}`}
         >
           <Trash2 className="size-3.5" />
-        </button>
+        </CommonButton>
       </div>
     </div>
   )

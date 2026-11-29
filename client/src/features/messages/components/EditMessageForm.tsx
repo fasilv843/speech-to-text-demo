@@ -1,4 +1,6 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
+import { CommonButton } from '../../../components/CommonButton'
+import { MESSAGE_CONTENT_MAX_LENGTH } from '../messages.constants'
 
 interface EditMessageFormProps {
   initialContent: string
@@ -20,7 +22,7 @@ export function EditMessageForm({ initialContent, onSave, onCancel }: EditMessag
     if (event.key === 'Escape') onCancel()
     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault()
-      if (canSave) onSave(content.trim())
+      event.currentTarget.form?.requestSubmit() // same path as the Save button
     }
   }
 
@@ -30,26 +32,19 @@ export function EditMessageForm({ initialContent, onSave, onCancel }: EditMessag
         value={content}
         onChange={(event) => setContent(event.target.value)}
         onKeyDown={handleKeyDown}
+        maxLength={MESSAGE_CONTENT_MAX_LENGTH}
         rows={3}
         autoFocus
         aria-label="Edit message"
         className="w-full resize-y rounded-2xl border border-primary bg-surface px-4 py-2 text-sm text-fg outline-none"
       />
       <div className="flex justify-end gap-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-full bg-secondary px-3 py-1.5 text-xs font-medium text-on-secondary hover:bg-secondary-hover"
-        >
+        <CommonButton variant="secondary" size="sm" rounded="full" onClick={onCancel}>
           Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={!canSave}
-          className="rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-on-primary hover:bg-primary-hover disabled:opacity-40"
-        >
+        </CommonButton>
+        <CommonButton type="submit" variant="primary" size="sm" rounded="full" disabled={!canSave}>
           Save & regenerate
-        </button>
+        </CommonButton>
       </div>
     </form>
   )

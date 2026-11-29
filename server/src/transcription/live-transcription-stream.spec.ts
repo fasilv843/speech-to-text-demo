@@ -10,7 +10,7 @@ function transcriptMessage(
   kind: 'inputTranscription' | 'interimInputTranscription',
   text: string,
 ): LiveServerMessage {
-  return { serverContent: { [kind]: { text } } } as LiveServerMessage;
+  return { serverContent: { [kind]: { text } } } as unknown as LiveServerMessage;
 }
 
 function setup() {

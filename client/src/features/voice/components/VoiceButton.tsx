@@ -1,4 +1,5 @@
 import { LoaderCircle, Mic, Square } from 'lucide-react'
+import { CommonButton } from '../../../components/CommonButton'
 import { cx } from '../../../lib/cx'
 import type { VoiceStatus } from '../voice.types'
 
@@ -20,22 +21,18 @@ export function VoiceButton({ status, onStart, onStop, disabled = false }: Voice
   const Icon = status === 'idle' ? Mic : status === 'recording' ? Square : LoaderCircle
 
   return (
-    <button
-      type="button"
+    <CommonButton
+      variant={status === 'idle' ? 'secondary' : 'danger'}
+      size="iconLg"
+      rounded="full"
       onClick={status === 'idle' ? onStart : onStop}
       disabled={disabled || status === 'finishing'}
       aria-pressed={status !== 'idle'}
       aria-label={labels[status]}
       title={labels[status]}
-      className={cx(
-        'shrink-0 rounded-full p-2 transition disabled:cursor-not-allowed disabled:opacity-50',
-        status === 'idle'
-          ? 'bg-secondary text-on-secondary hover:bg-secondary-hover'
-          : 'bg-danger text-on-danger hover:bg-danger-hover',
-        status === 'recording' && 'animate-pulse',
-      )}
+      className={cx(status === 'recording' && 'animate-pulse')}
     >
       <Icon className={cx('size-5', status !== 'idle' && status !== 'recording' && 'animate-spin')} />
-    </button>
+    </CommonButton>
   )
 }

@@ -1,14 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryKeys } from '../../app/queryKeys'
 import { createChat } from '../chats/chats.api'
-import { queryKeys } from '../chats/chats.queries'
 import { editLastMessage, listMessages, sendMessage } from './messages.api'
 import type { CreateMessageInput, Message, MessageExchange } from './messages.types'
 
+// chatId undefined = new chat, nothing to load yet (skipToken keeps the query idle).
 export function useMessages(chatId: string | undefined) {
   return useQuery({
     queryKey: queryKeys.messages(chatId ?? ''),
-    queryFn: () => listMessages(chatId!),
-    enabled: Boolean(chatId),
+    queryFn: chatId ? () => listMessages(chatId) : skipToken,
   })
 }
 

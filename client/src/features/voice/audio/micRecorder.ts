@@ -1,5 +1,6 @@
 // no-inline: serve the worklet as its own file (some browsers/CSPs reject data: URLs here).
 import workletUrl from './pcm-recorder.worklet.js?url&no-inline'
+import { CHUNK_MS, PCM_RECORDER_PROCESSOR, TARGET_SAMPLE_RATE } from '../voice.constants'
 
 export type StopRecording = () => void
 
@@ -10,14 +11,18 @@ export async function startMicRecorder(onChunk: (pcm: ArrayBuffer) => void): Pro
     audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
   })
   const context = new AudioContext()
+  const releaseDevice = () => {
+    stream.getTracks().forEach((track) => track.stop())
+    void context.close()
+  }
 
   try {
     await context.audioWorklet.addModule(workletUrl)
     const source = context.createMediaStreamSource(stream)
     // No outputs: the node is a sink, so the browser processes it without playing anything.
-    const recorder = new AudioWorkletNode(context, 'pcm-recorder', {
+    const recorder = new AudioWorkletNode(context, PCM_RECORDER_PROCESSOR, {
       numberOfOutputs: 0,
-      processorOptions: { targetSampleRate: 16000, chunkMs: 100 },
+      processorOptions: { targetSampleRate: TARGET_SAMPLE_RATE, chunkMs: CHUNK_MS },
     })
     recorder.port.onmessage = (event: MessageEvent<ArrayBuffer>) => onChunk(event.data)
     source.connect(recorder)
@@ -25,12 +30,10 @@ export async function startMicRecorder(onChunk: (pcm: ArrayBuffer) => void): Pro
     return () => {
       recorder.port.onmessage = null
       source.disconnect()
-      stream.getTracks().forEach((track) => track.stop())
-      void context.close()
+      releaseDevice()
     }
   } catch (err) {
-    stream.getTracks().forEach((track) => track.stop())
-    void context.close()
+    releaseDevice()
     throw err
   }
 }

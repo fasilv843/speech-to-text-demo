@@ -4,10 +4,8 @@ import { arrayBufferToBase64 } from '../../../lib/base64'
 import { joinText } from '../../../lib/text'
 import { startMicRecorder, type StopRecording } from '../audio/micRecorder'
 import { TranscriptionSocket } from '../transcriptionSocket'
+import { MAX_RECORDING_MS } from '../voice.constants'
 import type { VoiceResult, VoiceStatus } from '../voice.types'
-
-// Gemini Live sessions are limited to 10 minutes; stop well before that.
-const MAX_RECORDING_MS = 5 * 60 * 1000
 
 function micErrorMessage(err: unknown): string {
   if (err instanceof DOMException && err.name === 'NotAllowedError') {
@@ -65,6 +63,12 @@ export function useVoiceTranscription({ onComplete }: UseVoiceTranscriptionOptio
 
   const stop = useCallback(() => {
     if (!socketRef.current) return
+    // Cancelled before the mic started (still connecting): nothing was recorded, so just
+    // close the socket. Sending "stop" here could be dropped if the socket isn't open yet.
+    if (!stopMicRef.current) {
+      complete()
+      return
+    }
     window.clearTimeout(autoStopRef.current)
     stopMicRef.current?.()
     stopMicRef.current = null
@@ -73,7 +77,7 @@ export function useVoiceTranscription({ onComplete }: UseVoiceTranscriptionOptio
     setStatus('finishing')
     // The server flushes the last words, then answers with "done".
     socketRef.current.stop()
-  }, [])
+  }, [complete])
 
   const start = useCallback(() => {
     if (socketRef.current) return

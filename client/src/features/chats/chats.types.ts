@@ -5,7 +5,3 @@ export interface Chat {
   createdAt: string
   updatedAt: string
 }
-
-export function chatTitle(chat: Pick<Chat, 'name'> | undefined): string {
-  return chat?.name ?? 'New chat'
-}

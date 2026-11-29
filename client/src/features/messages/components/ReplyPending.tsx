@@ -1,3 +1,6 @@
+// Start delay of each bouncing dot, so they bounce one after another.
+const DOT_DELAYS_MS = [0, 150, 300]
+
 // Placeholder bubble while the assistant reply is being generated.
 export function ReplyPending() {
   return (
@@ -6,7 +9,7 @@ export function ReplyPending() {
       role="status"
       aria-label="Assistant is replying"
     >
-      {[0, 150, 300].map((delay) => (
+      {DOT_DELAYS_MS.map((delay) => (
         <span
           key={delay}
           className="size-1.5 animate-bounce rounded-full bg-fg-muted"
