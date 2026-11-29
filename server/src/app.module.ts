@@ -4,6 +4,7 @@ import { ChatsModule } from './chats/chats.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
 import { MessagesModule } from './messages/messages.module.js';
+import { SpeechModule } from './speech/speech.module.js';
 import { TranscriptionModule } from './transcription/transcription.module.js';
 
 @Module({
@@ -14,6 +15,7 @@ import { TranscriptionModule } from './transcription/transcription.module.js';
     ChatsModule,
     MessagesModule,
     TranscriptionModule,
+    SpeechModule,
   ],
 })
 export class AppModule {}

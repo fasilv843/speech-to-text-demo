@@ -125,6 +125,7 @@ export function ConversationView({ chatId, onOpenSidebar }: ConversationViewProp
               <MessageBubble
                 key={message.id}
                 message={message}
+                speech={chatId ? { chatId, messageId: message.id, version: message.updatedAt } : undefined}
                 onEdit={
                   chatId && message.id === lastUserMessageId && !isBusy
                     ? () => setEditing({ chatId, value: message.id })

@@ -1,14 +1,17 @@
 import { Mic, Pencil } from 'lucide-react'
 import { cx } from '../../../lib/cx'
 import { formatDuration } from '../../../lib/text'
+import { SpeakButton } from '../../speech/components/SpeakButton'
+import type { SpeechTarget } from '../../speech/speechPlayer'
 import type { Message } from '../messages.types'
 
 interface MessageBubbleProps {
   message: Pick<Message, 'role' | 'content' | 'messageType' | 'voiceTranscript' | 'voiceDurationMs'>
   onEdit?: () => void // only passed for the editable (last) user message
+  speech?: SpeechTarget // only for saved messages (not the optimistic one being sent)
 }
 
-function VoiceBadge({ message }: MessageBubbleProps) {
+function VoiceBadge({ message }: Pick<MessageBubbleProps, 'message'>) {
   if (message.messageType === 'text') return null
   const isEdited = message.messageType === 'voice_edited'
   const duration = message.voiceDurationMs ? ` · ${formatDuration(message.voiceDurationMs)}` : ''
@@ -24,15 +27,15 @@ function VoiceBadge({ message }: MessageBubbleProps) {
   )
 }
 
-export function MessageBubble({ message, onEdit }: MessageBubbleProps) {
+export function MessageBubble({ message, onEdit, speech }: MessageBubbleProps) {
   const isUser = message.role === 'user'
-  const hasMeta = isUser && (message.messageType !== 'text' || onEdit)
+  const hasMeta = speech || (isUser && (message.messageType !== 'text' || onEdit))
 
   return (
     <div className={cx('flex max-w-[85%] flex-col gap-1', isUser ? 'items-end self-end' : 'items-start self-start')}>
       <div
         className={cx(
-          'whitespace-pre-wrap break-words rounded-2xl px-4 py-2 text-sm',
+          'whitespace-pre-wrap wrap-break-word rounded-2xl px-4 py-2 text-sm',
           isUser ? 'bg-primary text-on-primary' : 'bg-surface-muted text-fg',
         )}
       >
@@ -41,6 +44,7 @@ export function MessageBubble({ message, onEdit }: MessageBubbleProps) {
 
       {hasMeta && (
         <div className="flex items-center gap-3 px-1 text-xs text-fg-muted">
+          {speech && <SpeakButton {...speech} />}
           <VoiceBadge message={message} />
           {onEdit && (
             <button

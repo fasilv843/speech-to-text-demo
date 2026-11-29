@@ -32,6 +32,14 @@ export class MessagesService {
     private readonly assistant: AssistantService,
   ) {}
 
+  async findInChat(chatId: string, messageId: string): Promise<Message> {
+    const message = await this.messages.findOneBy({ id: messageId, chatId });
+    if (!message) {
+      throw new NotFoundException(`Message ${messageId} not found`);
+    }
+    return message;
+  }
+
   // Oldest first, as shown in the conversation.
   async listForChat(chatId: string): Promise<Message[]> {
     await this.chats.findOne(chatId);
@@ -77,10 +85,7 @@ export class MessagesService {
     { content }: UpdateMessageDto,
   ): Promise<MessageExchange> {
     const chat = await this.chats.findOne(chatId);
-    const message = await this.messages.findOneBy({ id: messageId, chatId });
-    if (!message) {
-      throw new NotFoundException(`Message ${messageId} not found`);
-    }
+    const message = await this.findInChat(chatId, messageId);
 
     const lastUserMessage = await this.messages.findOne({
       where: { chatId, role: 'user' },

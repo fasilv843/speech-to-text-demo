@@ -21,15 +21,20 @@ async function readErrorMessage(response: Response): Promise<string> {
   return `Request failed: ${response.status} ${response.statusText}`
 }
 
-async function request<TResponse>(path: string, init?: RequestInit): Promise<TResponse> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
-  })
-
+// Fetch that throws HttpError (with the server's message) for non-2xx responses.
+async function send(path: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(`${API_BASE_URL}${path}`, init)
   if (!response.ok) {
     throw new HttpError(response.status, await readErrorMessage(response))
   }
+  return response
+}
+
+async function request<TResponse>(path: string, init?: RequestInit): Promise<TResponse> {
+  const response = await send(path, {
+    ...init,
+    headers: { 'Content-Type': 'application/json', ...init?.headers },
+  })
   if (response.status === 204) {
     return undefined as TResponse
   }
@@ -46,6 +51,11 @@ export function postJson<TResponse>(path: string, body: unknown): Promise<TRespo
 
 export function patchJson<TResponse>(path: string, body: unknown): Promise<TResponse> {
   return request<TResponse>(path, { method: 'PATCH', body: JSON.stringify(body) })
+}
+
+// Binary responses, e.g. audio.
+export async function getBlob(path: string): Promise<Blob> {
+  return (await send(path)).blob()
 }
 
 export function deleteRequest(path: string): Promise<void> {

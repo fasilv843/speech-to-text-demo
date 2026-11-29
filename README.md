@@ -13,6 +13,10 @@ in a sidebar where you can create, rename and delete them.
 - **Edit before sending.** After you stop the mic, the transcript becomes editable.
   - The server stores the original transcript and decides the message type: `text`, `voice`, or `voice_edited`.
 - **AI chat.** Each message gets a reply from `gemini-3.5-flash-lite`, in the language mix you used.
+- **Text to speech.** A speaker button on every message reads it aloud with Gemini TTS
+  (`gemini-3.8-flash-lite-tts`).
+  - Gemini detects the language itself, so Malayalam, Hindi, English and mixed text all work.
+  - Audio is generated once and cached in Postgres, so replays are instant and use no quota.
 - **CRUD on the history.**
   - Chats: create, list, rename, delete (deletes their messages too). A new chat is auto-named from its first
     message.
@@ -51,6 +55,7 @@ client/src/
   features/chats/   sidebar, chat list, chat API + queries
   features/messages/conversation view, composer, message bubbles, message API + queries
   features/voice/   mic capture (AudioWorklet), transcription WebSocket, useVoiceTranscription hook
+  features/speech/  speaker button + shared audio player (one message plays at a time)
   lib/              http client, helpers
   index.css         theme: every color is defined here as a token
 
@@ -59,6 +64,7 @@ server/src/
   messages/         messages table, send / edit-last / list, message-type rules
   assistant/        Gemini text replies
   transcription/    WebSocket gateway + Gemini Live stream
+  speech/           text to speech (Gemini TTS) + audio cache
   gemini/           shared Gemini client
   database/         TypeORM config, CLI data source, migrations
 ```
@@ -96,6 +102,8 @@ Open http://localhost:5173, click the mic, allow microphone access, and speak.
 | `GEMINI_API_KEY` | yes | | Google AI Studio key |
 | `GEMINI_TRANSCRIBE_MODEL` | no | `gemini-3.5-transcribe-live` | Live transcription model |
 | `GEMINI_CHAT_MODEL` | no | `gemini-3.5-flash-lite` | Reply model |
+| `GEMINI_TTS_MODEL` | no | `gemini-3.8-flash-lite-tts` | Text-to-speech model |
+| `GEMINI_TTS_VOICE` | no | `Kore` | Prebuilt Gemini voice |
 | `PORT` | no | `3000` | HTTP and WebSocket port |
 | `CORS_ORIGIN` | no | `http://localhost:5173` | Allowed browser origin (also checked on the WebSocket) |
 
@@ -120,6 +128,12 @@ message, so the sidebar sorts by activity).
 | `voice_duration_ms`, `voice_language` | recording length and detected language (voice messages only) |
 | `created_at`, `updated_at` | timestamps |
 
+**`message_speech`** is the text-to-speech cache, one row per message:
+- `message_id`: PK, FK to `messages.id`, ON DELETE CASCADE.
+- `content`: the text that was spoken. If you edit the message, the stored text no longer matches, so the audio
+  is regenerated.
+- `mime_type`, `audio` (the WAV file as `bytea`), `created_at`.
+
 Check constraints keep the data consistent:
 - `message_type` and `role` only accept the listed values.
 - Voice fields are filled only for voice messages.
@@ -135,6 +149,7 @@ Check constraints keep the data consistent:
 | GET | `/api/chats/:chatId/messages` | Messages, oldest first |
 | POST | `/api/chats/:chatId/messages` | Send `{ content, voiceTranscript?, voiceDurationMs?, voiceLanguage? }` and get `{ userMessage, assistantMessage, replyError? }` |
 | PATCH | `/api/chats/:chatId/messages/:id` | Edit the **last** user message (`{ content }`); the old reply is replaced. Any other message returns 409 |
+| GET | `/api/chats/:chatId/messages/:id/speech` | The message read aloud (`audio/wav`): generated on the first request, then served from the cache. Returns 429 when the daily free TTS quota is used up |
 | GET | `/api/health` | Health check |
 
 **WebSocket `/ws/transcribe`.** Every frame is JSON `{ event, data }`.
@@ -161,5 +176,11 @@ npm run lint
 ## Limits and notes
 
 - Recording stops automatically after 5 minutes. Gemini Live sessions are limited to 10 minutes.
+- Text to speech on the Gemini free tier allows about 10 new messages per day. After that the speaker button shows
+  "Daily voice limit reached"; messages already cached still play.
+- Mixed Malayalam + English speech: auto language detection sometimes drops the Malayalam parts. Pure Malayalam
+  works well.
+- Migrations compile into `dist-migrations/` rather than `dist/`, so running them doesn't break a running
+  `npm run start:dev`.
 - There's no authentication yet: all chats are shared. A `user_id` column would be the next step.
 - Only text is stored. Audio isn't kept.
