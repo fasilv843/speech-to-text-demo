@@ -1,53 +1,41 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
-  HttpCode,
-  HttpStatus,
   Param,
   ParseUUIDPipe,
   Patch,
   Post,
-  Query,
 } from '@nestjs/common';
-import type { Paginated } from '../common/paginated.js';
 import { CreateMessageDto } from './dto/create-message.dto.js';
-import { ListMessagesQueryDto } from './dto/list-messages-query.dto.js';
 import { UpdateMessageDto } from './dto/update-message.dto.js';
+import type { MessageExchange } from './message-exchange.js';
 import { Message } from './message.entity.js';
 import { MessagesService } from './messages.service.js';
 
-@Controller('messages')
+@Controller('chats/:chatId/messages')
 export class MessagesController {
   constructor(private readonly messagesService: MessagesService) {}
 
-  @Post()
-  create(@Body() dto: CreateMessageDto): Promise<Message> {
-    return this.messagesService.create(dto);
-  }
-
   @Get()
-  findAll(@Query() query: ListMessagesQueryDto): Promise<Paginated<Message>> {
-    return this.messagesService.findAll(query);
+  list(@Param('chatId', ParseUUIDPipe) chatId: string): Promise<Message[]> {
+    return this.messagesService.listForChat(chatId);
   }
 
-  @Get(':id')
-  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<Message> {
-    return this.messagesService.findOne(id);
+  @Post()
+  send(
+    @Param('chatId', ParseUUIDPipe) chatId: string,
+    @Body() dto: CreateMessageDto,
+  ): Promise<MessageExchange> {
+    return this.messagesService.send(chatId, dto);
   }
 
   @Patch(':id')
-  update(
+  editLast(
+    @Param('chatId', ParseUUIDPipe) chatId: string,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateMessageDto,
-  ): Promise<Message> {
-    return this.messagesService.update(id, dto);
-  }
-
-  @Delete(':id')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
-    return this.messagesService.remove(id);
+  ): Promise<MessageExchange> {
+    return this.messagesService.editLast(chatId, id, dto);
   }
 }

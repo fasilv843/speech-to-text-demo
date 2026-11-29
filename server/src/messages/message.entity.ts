@@ -4,10 +4,13 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   PrimaryColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import type { MessageType } from './messages.constants.js';
+import { Chat } from '../chats/chat.entity.js';
+import type { MessageRole, MessageType } from './messages.constants.js';
 
 @Entity({ name: 'messages' })
 @Check(
@@ -20,13 +23,35 @@ import type { MessageType } from './messages.constants.js';
    OR ("message_type" <> 'text' AND "voice_transcript" IS NOT NULL)`,
 )
 @Check('messages_voice_duration_ms_check', `"voice_duration_ms" >= 0`)
-@Index('messages_created_at_id_idx', ['createdAt', 'id'])
+@Check('messages_role_check', `"role" IN ('user', 'assistant')`)
+@Check(
+  'messages_assistant_is_text_check',
+  `"role" = 'user' OR "message_type" = 'text'`,
+)
+@Index('messages_chat_id_created_at_id_idx', ['chatId', 'createdAt', 'id'])
 export class Message {
   // uuidv7() is built into Postgres 18: time-ordered, so inserts don't fragment the index.
   @PrimaryColumn({ type: 'uuid', default: () => 'uuidv7()' })
   id: string;
 
-  // The text that was sent (after any edits).
+  @Column({ name: 'chat_id', type: 'uuid' })
+  chatId: string;
+
+  // Deleting a chat deletes its messages.
+  @ManyToOne(() => Chat, {
+    onDelete: 'CASCADE',
+    nullable: false,
+  })
+  @JoinColumn({
+    name: 'chat_id',
+    foreignKeyConstraintName: 'messages_chat_id_fkey',
+  })
+  chat?: Chat;
+
+  @Column({ type: 'text', default: 'user' })
+  role: MessageRole;
+
+  // The text that was sent (after any edits), or the assistant reply.
   @Column({ type: 'text' })
   content: string;
 

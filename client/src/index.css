@@ -32,6 +32,7 @@
   --color-line: #e2e8f0; /* dividers */
   --color-line-strong: #cbd5e1; /* input borders */
   --color-focus: #2563eb; /* focus outline */
+  --color-backdrop: rgb(15 23 42 / 0.45); /* dims the page behind the mobile sidebar */
 
   /* Primary: main actions */
   --color-primary: #2563eb;

@@ -1,5 +1,26 @@
 import { API_BASE_URL } from '../config/env'
 
+export class HttpError extends Error {
+  readonly status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+// NestJS errors look like { message: string | string[] }.
+async function readErrorMessage(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as { message?: string | string[] }
+    const message = Array.isArray(body.message) ? body.message.join(', ') : body.message
+    if (message) return message
+  } catch {
+    // Not JSON: fall back to the status text.
+  }
+  return `Request failed: ${response.status} ${response.statusText}`
+}
+
 async function request<TResponse>(path: string, init?: RequestInit): Promise<TResponse> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
@@ -7,9 +28,11 @@ async function request<TResponse>(path: string, init?: RequestInit): Promise<TRe
   })
 
   if (!response.ok) {
-    throw new Error(`Request failed: ${response.status} ${response.statusText}`)
+    throw new HttpError(response.status, await readErrorMessage(response))
   }
-
+  if (response.status === 204) {
+    return undefined as TResponse
+  }
   return (await response.json()) as TResponse
 }
 
@@ -19,4 +42,16 @@ export function getJson<TResponse>(path: string): Promise<TResponse> {
 
 export function postJson<TResponse>(path: string, body: unknown): Promise<TResponse> {
   return request<TResponse>(path, { method: 'POST', body: JSON.stringify(body) })
+}
+
+export function patchJson<TResponse>(path: string, body: unknown): Promise<TResponse> {
+  return request<TResponse>(path, { method: 'PATCH', body: JSON.stringify(body) })
+}
+
+export function deleteRequest(path: string): Promise<void> {
+  return request<void>(path, { method: 'DELETE' })
+}
+
+export function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : 'Something went wrong'
 }
