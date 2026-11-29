@@ -12,10 +12,11 @@ interface MessageBubbleProps {
   speech?: SpeechTarget // only for saved messages (not the optimistic one being sent)
 }
 
+// "Spoken 0:12" for voice messages, "Spoken 0:12, edited" if the transcript was changed.
 function VoiceBadge({ message }: Pick<MessageBubbleProps, 'message'>) {
   if (message.messageType === 'text') return null
   const isEdited = message.messageType === 'voice_edited'
-  const duration = message.voiceDurationMs ? ` · ${formatDuration(message.voiceDurationMs)}` : ''
+  const duration = message.voiceDurationMs ? ` ${formatDuration(message.voiceDurationMs)}` : ''
 
   return (
     <span
@@ -23,28 +24,30 @@ function VoiceBadge({ message }: Pick<MessageBubbleProps, 'message'>) {
       title={isEdited && message.voiceTranscript ? `Original transcript: ${message.voiceTranscript}` : undefined}
     >
       <Mic className="size-3" />
-      {isEdited ? `Voice · edited${duration}` : `Voice${duration}`}
+      {`Spoken${duration}${isEdited ? ', edited' : ''}`}
     </span>
   )
 }
 
+// One turn of the conversation. The user's words sit in an indigo bubble on the right;
+// the assistant's reply is plain text on the left, so the conversation reads like a page.
 export function MessageBubble({ message, onEdit, speech }: MessageBubbleProps) {
   const isUser = message.role === 'user'
   const hasMeta = speech || (isUser && (message.messageType !== 'text' || onEdit))
 
   return (
-    <div className={cx('flex max-w-[85%] flex-col gap-1', isUser ? 'items-end self-end' : 'items-start self-start')}>
+    <div className={cx('flex flex-col gap-1.5', isUser ? 'max-w-[85%] items-end self-end' : 'items-start self-stretch')}>
       <div
         className={cx(
-          'whitespace-pre-wrap wrap-break-word rounded-2xl px-4 py-2 text-sm',
-          isUser ? 'bg-primary text-on-primary' : 'bg-surface-muted text-fg',
+          'whitespace-pre-wrap wrap-break-word leading-relaxed',
+          isUser ? 'rounded-3xl rounded-br-md bg-primary px-4 py-2.5 text-on-primary' : 'max-w-prose text-fg',
         )}
       >
         {message.content}
       </div>
 
       {hasMeta && (
-        <div className="flex items-center gap-3 px-1 text-xs text-fg-muted">
+        <div className={cx('flex items-center gap-3 text-xs text-fg-muted', isUser && 'px-2')}>
           {speech && <SpeakButton {...speech} />}
           <VoiceBadge message={message} />
           {onEdit && (

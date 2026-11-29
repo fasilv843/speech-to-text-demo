@@ -22,7 +22,7 @@ export function VoiceButton({ status, onStart, onStop, disabled = false }: Voice
 
   return (
     <CommonButton
-      variant={status === 'idle' ? 'secondary' : 'danger'}
+      variant={status === 'idle' ? 'secondary' : 'live'}
       size="iconLg"
       rounded="full"
       onClick={status === 'idle' ? onStart : onStop}
@@ -30,7 +30,7 @@ export function VoiceButton({ status, onStart, onStop, disabled = false }: Voice
       aria-pressed={status !== 'idle'}
       aria-label={labels[status]}
       title={labels[status]}
-      className={cx(status === 'recording' && 'animate-pulse')}
+      className={cx(status === 'recording' && 'listen-ring')}
     >
       <Icon className={cx('size-5', status !== 'idle' && status !== 'recording' && 'animate-spin')} />
     </CommonButton>

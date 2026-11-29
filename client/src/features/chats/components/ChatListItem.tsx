@@ -84,14 +84,17 @@ export function ChatListItem({ chat, isDeleting, onNavigate, onRename, onDelete 
         onClick={onNavigate}
         className={({ isActive }) =>
           cx(
-            'block truncate rounded-lg py-2 pr-16 pl-3 text-sm',
-            isActive ? 'bg-primary-soft font-medium text-primary-fg' : 'text-fg hover:bg-surface-muted',
+            'block truncate rounded-lg border-l-[3px] py-2 pr-16 pl-3 text-sm',
+            isActive
+              ? 'border-primary bg-primary-soft font-medium text-primary-fg'
+              : 'border-transparent text-fg hover:bg-surface-muted',
           )
         }
       >
         {title}
       </NavLink>
-      <div className="absolute inset-y-0 right-1 flex items-center gap-0.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
+      {/* Shown on hover/focus with a mouse; always shown on touch screens, which have no hover. */}
+      <div className="absolute inset-y-0 right-1 flex items-center gap-0.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
         <CommonButton
           variant="ghost"
           size="iconSm"

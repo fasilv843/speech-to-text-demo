@@ -6,6 +6,7 @@ import { StatusMessage } from '../../../components/StatusMessage'
 import { cx } from '../../../lib/cx'
 import { errorMessage } from '../../../lib/errors'
 import { useChats, useDeleteChat, useRenameChat } from '../chats.queries'
+import { ThemeSwitch } from '../../theme/components/ThemeSwitch'
 import { ChatListItem } from './ChatListItem'
 
 interface SidebarProps {
@@ -40,13 +41,15 @@ export function Sidebar({ activeChatId, isOpen, onClose }: SidebarProps) {
         )}
         aria-label="Chats"
       >
-        <div className="flex items-center gap-2 px-4 py-3">
-          <AudioLines className="size-5 text-primary" />
-          <span className="font-semibold">Speech to Text</span>
+        <div className="flex items-center gap-2.5 px-5 pt-5 pb-4">
+          <span className="rounded-xl bg-primary p-1.5 text-on-primary">
+            <AudioLines className="size-5" />
+          </span>
+          <span className="font-wide text-lg leading-none font-semibold tracking-tight">Speech to Text</span>
         </div>
 
-        <div className="px-3 pb-3">
-          <Link to="/" onClick={onClose} className={cx(commonButtonClass({ rounded: 'lg' }), 'w-full')}>
+        <div className="px-3 pb-4">
+          <Link to="/" onClick={onClose} className={cx(commonButtonClass({ rounded: 'full' }), 'w-full')}>
             <Plus className="size-4" />
             New chat
           </Link>
@@ -82,6 +85,10 @@ export function Sidebar({ activeChatId, isOpen, onClose }: SidebarProps) {
             ))}
           </ul>
         </nav>
+
+        <div className="border-t border-line px-3 py-3">
+          <ThemeSwitch />
+        </div>
       </aside>
     </>
   )

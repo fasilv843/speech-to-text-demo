@@ -3,8 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
     <title>Speech to Text</title>
+
+    <!-- Anek (Ek Type): Latin, Devanagari and Malayalam cuts of one family, variable width and weight. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&family=Anek+Devanagari:wdth,wght@75..125,100..800&family=Anek+Malayalam:wdth,wght@75..125,100..800&display=swap"
+    />
+
+    <!-- Apply the saved theme before the first paint, so dark mode never flashes light.
+         Must match THEME_STORAGE_KEY and the values in src/features/theme/theme.ts. -->
+    <script>
+      var preference = null
+      try {
+        preference = localStorage.getItem('theme-preference')
+      } catch (e) {
+        // Storage blocked (private mode etc.): follow the system setting.
+      }
+      var dark =
+        preference === 'dark' ||
+        (preference !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    </script>
   </head>
   <body>
     <div id="root"></div>

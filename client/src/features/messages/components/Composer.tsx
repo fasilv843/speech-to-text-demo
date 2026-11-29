@@ -88,14 +88,20 @@ export function Composer({ onSend, disabled = false }: ComposerProps) {
   }
 
   return (
-    <div className="border-t border-line bg-surface p-3">
+    // The bottom padding grows on phones with a home indicator (safe-area inset).
+    <div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
       {voice.error && (
         <Alert className="mb-2" onDismiss={voice.clearError}>
           {voice.error}
         </Alert>
       )}
 
-      <div className="flex items-end gap-2 rounded-2xl border border-line-strong bg-surface px-3 py-2 focus-within:border-primary">
+      <div
+        className={cx(
+          'flex items-end gap-2 rounded-3xl border bg-surface py-2 pr-2 pl-5 transition',
+          isRecording ? 'border-live-line ring-4 ring-live-soft' : 'border-line-strong focus-within:border-primary',
+        )}
+      >
         <textarea
           ref={textareaRef}
           value={shownText}
@@ -105,9 +111,9 @@ export function Composer({ onSend, disabled = false }: ComposerProps) {
           maxLength={MESSAGE_CONTENT_MAX_LENGTH}
           rows={1}
           aria-label="Message"
-          placeholder={isRecording ? 'Listening…' : 'Type a message, or tap the mic and speak'}
+          placeholder={isRecording ? 'Listening…' : 'Type, or tap the mic to speak'}
           className={cx(
-            'flex-1 resize-none bg-transparent py-1.5 text-sm outline-none placeholder:text-fg-muted',
+            'flex-1 resize-none self-center bg-transparent py-1.5 leading-relaxed outline-none placeholder:text-fg-muted',
             isRecording ? 'text-fg-muted' : 'text-fg',
           )}
         />
@@ -125,12 +131,18 @@ export function Composer({ onSend, disabled = false }: ComposerProps) {
         </CommonButton>
       </div>
 
-      <p className="mt-1.5 px-1 text-xs text-fg-muted">
+      <p className={cx('mt-2 px-5 text-xs', isRecording ? 'text-live-fg' : 'text-fg-muted')}>
         {isRecording
           ? 'Transcribing live. Stop the mic to edit the text.'
           : voiceDraft
             ? 'Voice transcript added. Edit it if needed, then send.'
-            : 'Enter to send, Shift+Enter for a new line. Hindi, English or both.'}
+            : (
+              <>
+                {/* Keyboard shortcuts mean nothing on a phone keyboard. */}
+                <span className="pointer-coarse:hidden">Enter to send, Shift+Enter for a new line. </span>
+                Speak in any language.
+              </>
+            )}
       </p>
     </div>
   )

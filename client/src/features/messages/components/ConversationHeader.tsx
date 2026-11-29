@@ -9,7 +9,7 @@ interface ConversationHeaderProps {
 // Top bar of the conversation: the chat title, plus a menu button for the sidebar on small screens.
 export function ConversationHeader({ title, onOpenSidebar }: ConversationHeaderProps) {
   return (
-    <header className="flex items-center gap-2 border-b border-line px-4 py-3">
+    <header className="flex items-center gap-2 border-b border-line px-4 py-3 sm:px-6">
       <CommonButton
         variant="ghost"
         size="iconMd"
@@ -20,7 +20,7 @@ export function ConversationHeader({ title, onOpenSidebar }: ConversationHeaderP
       >
         <Menu className="size-5" />
       </CommonButton>
-      <h1 className="truncate text-base font-semibold">{title}</h1>
+      <h1 className="truncate text-base font-medium text-fg">{title}</h1>
     </header>
   )
 }

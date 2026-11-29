@@ -5,14 +5,14 @@ const DOT_DELAYS_MS = [0, 150, 300]
 export function ReplyPending() {
   return (
     <div
-      className="flex items-center gap-1 self-start rounded-2xl bg-surface-muted px-4 py-3"
+      className="flex items-center gap-1.5 self-start py-2"
       role="status"
       aria-label="Assistant is replying"
     >
       {DOT_DELAYS_MS.map((delay) => (
         <span
           key={delay}
-          className="size-1.5 animate-bounce rounded-full bg-fg-muted"
+          className="size-2 animate-bounce rounded-full bg-primary motion-reduce:animate-none"
           style={{ animationDelay: `${delay}ms` }}
         />
       ))}

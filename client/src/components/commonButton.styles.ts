@@ -7,6 +7,7 @@ export type ButtonVariant =
   | 'primary' // main action (send, save)
   | 'secondary' // neutral action (cancel)
   | 'danger' // destructive action (delete)
+  | 'live' // the microphone while it is listening
   | 'ghost' // muted icon button that gets a background on hover
   | 'link' // inline text button inside muted text (edit, read aloud)
   | 'bare' // no colors of its own; inherits from the parent (alert dismiss)
@@ -33,6 +34,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-on-primary hover:bg-primary-hover',
   secondary: 'bg-secondary text-on-secondary hover:bg-secondary-hover',
   danger: 'bg-danger text-on-danger hover:bg-danger-hover',
+  live: 'bg-live text-on-live hover:bg-live-hover',
   ghost: 'text-fg-muted hover:bg-secondary-hover hover:text-fg',
   link: 'hover:text-fg',
   bare: 'hover:opacity-70',

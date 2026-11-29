@@ -14,7 +14,7 @@ export function RecordingTimer({ startedAt }: { startedAt: number }) {
   }, [])
 
   return (
-    <span className="shrink-0 self-center text-xs tabular-nums text-danger-fg" aria-live="off">
+    <span className="shrink-0 self-center text-xs font-medium tabular-nums text-live-fg" aria-live="off">
       {formatDuration(Math.max(0, now - startedAt))}
     </span>
   )

@@ -1,14 +1,23 @@
 @import 'tailwindcss';
 
 /*
-  Theme: the ONLY place colors are defined.
+  Theme: the ONLY place colors and fonts are defined.
 
-  Every token below becomes a Tailwind utility for bg-*, text-*, border-*, ring-*, etc.:
+  Every color token below becomes a Tailwind utility for bg-*, text-*, border-*, ring-*, etc.:
     --color-primary        ->  bg-primary, text-primary, border-primary ...
     --color-on-primary     ->  text-on-primary  (text/icons on a primary background)
 
   Tailwind's default palette (blue-600, slate-100, ...) is switched off, so components
-  can only use the names below. To re-theme the app, change the values in this file.
+  can only use the names below.
+
+  Palette "Indigo & Marigold": indigo ink for the interface and the user's words,
+  marigold only for "listening" (the mic is live), red only for errors and deleting.
+
+  Light and dark mode: @theme holds the light values; :root[data-theme='dark'] below
+  redefines the same variables, so components never need dark: classes.
+  data-theme on <html> is always the resolved mode ("light" or "dark"). It is set before
+  the first paint by the script in index.html and kept up to date by features/theme
+  (which also follows the operating system when the user picks "System").
 
   Naming:
     page / surface / fg / line   base UI (backgrounds, text, borders)
@@ -18,77 +27,182 @@
     <intent>-soft                tinted background (alerts, chips)
     <intent>-fg                  text color on soft/plain backgrounds
     <intent>-line                border color
-  Intents: primary, secondary, success, info, warning, danger
+  Intents: primary, secondary, live, success, info, warning, danger
 */
 @theme {
   --color-*: initial;
 
-  /* Base */
-  --color-page: #f8fafc; /* app background */
-  --color-surface: #ffffff; /* panels, inputs */
-  --color-surface-muted: #f1f5f9; /* subtle blocks (assistant bubble) */
-  --color-fg: #0f172a; /* main text */
-  --color-fg-muted: #64748b; /* secondary text, placeholders */
-  --color-line: #e2e8f0; /* dividers */
-  --color-line-strong: #cbd5e1; /* input borders */
-  --color-focus: #2563eb; /* focus outline */
-  --color-backdrop: rgb(15 23 42 / 0.45); /* dims the page behind the mobile sidebar */
+  /* Anek: one family designed for Indian scripts, so English, Hindi and Malayalam
+     in the same message share one voice. Loaded in index.html. */
+  --font-sans: 'Anek Latin', 'Anek Devanagari', 'Anek Malayalam', ui-sans-serif, system-ui, sans-serif;
 
-  /* Primary: main actions */
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
+  /* Base */
+  --color-page: #f3f4f8; /* app background: cool paper */
+  --color-surface: #ffffff; /* panels, inputs */
+  --color-surface-muted: #e9ebf3; /* subtle blocks */
+  --color-fg: #1b1d3a; /* main text: indigo ink */
+  --color-fg-muted: #595d80; /* secondary text, placeholders */
+  --color-line: #dfe2ee; /* dividers */
+  --color-line-strong: #c3c7da; /* input borders */
+  --color-focus: #3a36a8; /* focus outline */
+  --color-backdrop: rgb(18 19 42 / 0.5); /* dims the page behind the mobile sidebar */
+
+  /* Primary: indigo. Main actions and the user's messages */
+  --color-primary: #3a36a8;
+  --color-primary-hover: #2e2a8c;
   --color-on-primary: #ffffff;
-  --color-primary-soft: #eff6ff;
-  --color-primary-fg: #1d4ed8;
-  --color-primary-line: #bfdbfe;
+  --color-primary-soft: #e7e6fa;
+  --color-primary-fg: #3a36a8;
+  --color-primary-line: #c8c6f1;
 
   /* Secondary: neutral / less important actions */
-  --color-secondary: #f1f5f9;
-  --color-secondary-hover: #e2e8f0;
-  --color-on-secondary: #334155;
-  --color-secondary-soft: #f8fafc;
-  --color-secondary-fg: #475569;
-  --color-secondary-line: #cbd5e1;
+  --color-secondary: #e9ebf3;
+  --color-secondary-hover: #dcdfec;
+  --color-on-secondary: #2d3054;
+  --color-secondary-soft: #f3f4f8;
+  --color-secondary-fg: #4a4e72;
+  --color-secondary-line: #c3c7da;
+
+  /* Live: marigold. Only while the microphone is listening */
+  --color-live: #e8a317;
+  --color-live-hover: #d09210;
+  --color-on-live: #2a1c00;
+  --color-live-soft: #fdf1d6;
+  --color-live-fg: #8f5c00;
+  --color-live-line: #e8a317;
 
   /* Success */
-  --color-success: #15803d;
-  --color-success-hover: #166534;
+  --color-success: #18794e;
+  --color-success-hover: #11603d;
   --color-on-success: #ffffff;
-  --color-success-soft: #f0fdf4;
-  --color-success-fg: #166534;
-  --color-success-line: #bbf7d0;
+  --color-success-soft: #e6f4ec;
+  --color-success-fg: #11603d;
+  --color-success-line: #b7dfc8;
 
   /* Info */
-  --color-info: #0369a1;
-  --color-info-hover: #075985;
+  --color-info: #1e6aa8;
+  --color-info-hover: #175589;
   --color-on-info: #ffffff;
-  --color-info-soft: #f0f9ff;
-  --color-info-fg: #075985;
-  --color-info-line: #bae6fd;
+  --color-info-soft: #e6f0f9;
+  --color-info-fg: #175589;
+  --color-info-line: #bcd6ee;
 
   /* Warning: dark text on amber for contrast */
-  --color-warning: #f59e0b;
-  --color-warning-hover: #d97706;
-  --color-on-warning: #1f2937;
-  --color-warning-soft: #fffbeb;
-  --color-warning-fg: #b45309;
-  --color-warning-line: #fde68a;
+  --color-warning: #d98e04;
+  --color-warning-hover: #b87700;
+  --color-on-warning: #2a1c00;
+  --color-warning-soft: #fdf3dc;
+  --color-warning-fg: #7a4f00;
+  --color-warning-line: #f2d597;
 
-  /* Danger: errors, destructive actions, "recording" state */
-  --color-danger: #dc2626;
-  --color-danger-hover: #b91c1c;
+  /* Danger: errors and destructive actions */
+  --color-danger: #c8323f;
+  --color-danger-hover: #a82632;
   --color-on-danger: #ffffff;
-  --color-danger-soft: #fef2f2;
-  --color-danger-fg: #b91c1c;
-  --color-danger-line: #fecaca;
+  --color-danger-soft: #fbe9eb;
+  --color-danger-fg: #a82632;
+  --color-danger-line: #f1c1c6;
+}
+
+/* Dark mode: the same tokens, retuned for an indigo-night background. */
+@layer theme {
+  :root[data-theme='dark'] {
+    --color-page: #12132a; /* indigo night */
+    --color-surface: #1a1c38;
+    --color-surface-muted: #24264a;
+    --color-fg: #e8e9f7;
+    --color-fg-muted: #a0a4c8;
+    --color-line: #2b2e52;
+    --color-line-strong: #3d416c;
+    --color-focus: #9d99ff;
+    --color-backdrop: rgb(5 6 20 / 0.6);
+
+    --color-primary: #5b57d6;
+    --color-primary-hover: #6c68e4;
+    --color-on-primary: #ffffff;
+    --color-primary-soft: #26265c;
+    --color-primary-fg: #b4b1ff;
+    --color-primary-line: #3f3d8c;
+
+    --color-secondary: #24264a;
+    --color-secondary-hover: #2f3260;
+    --color-on-secondary: #d6d8f0;
+    --color-secondary-soft: #1a1c38;
+    --color-secondary-fg: #b4b7d8;
+    --color-secondary-line: #3d416c;
+
+    --color-live: #f5b83d;
+    --color-live-hover: #f8c761;
+    --color-on-live: #2a1c00;
+    --color-live-soft: #3a2c0c;
+    --color-live-fg: #f5b83d;
+    --color-live-line: #f5b83d;
+
+    --color-success: #2fa36b;
+    --color-success-hover: #38b87a;
+    --color-on-success: #06150d;
+    --color-success-soft: #12302a;
+    --color-success-fg: #7fd8a9;
+    --color-success-line: #1f5a43;
+
+    --color-info: #3c8fd6;
+    --color-info-hover: #4fa0e3;
+    --color-on-info: #04121f;
+    --color-info-soft: #142a44;
+    --color-info-fg: #8ec3f0;
+    --color-info-line: #24476b;
+
+    --color-warning: #f0b23a;
+    --color-warning-hover: #f5c25e;
+    --color-on-warning: #2a1c00;
+    --color-warning-soft: #33280f;
+    --color-warning-fg: #f5c76a;
+    --color-warning-line: #5c4614;
+
+    --color-danger: #f0616d;
+    --color-danger-hover: #f47a84;
+    --color-on-danger: #2a0509;
+    --color-danger-soft: #3a1820;
+    --color-danger-fg: #f7949c;
+    --color-danger-line: #6b2a33;
+
+    color-scheme: dark;
+  }
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+
   body {
-    @apply bg-page text-fg antialiased;
+    @apply bg-page font-sans text-fg antialiased;
   }
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-focus;
+  }
+}
+
+/* Anek's wide cut, for the wordmark and the empty-state headline. */
+@utility font-wide {
+  font-stretch: 125%;
+}
+
+/* The "listening" pulse around the mic button: one soft ring that expands and fades. */
+@keyframes listen-ring {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-live) 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+
+@utility listen-ring {
+  animation: listen-ring 1.6s ease-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }

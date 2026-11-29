@@ -5,6 +5,8 @@ transcript appears **live** while you talk. When you stop, you can edit it and s
 in PostgreSQL with how it was created (typed, voice, or voice edited), and Gemini replies to it. Chats are listed
 in a sidebar where you can create, rename and delete them.
 
+**Live demo:** https://speech-to-text.fasilv.in
+
 ## Features
 
 - **Real-time speech to text.** Microphone audio streams to Gemini Live (`gemini-3.5-transcribe-live`).
@@ -107,8 +109,9 @@ Open http://localhost:5173, click the mic, allow microphone access, and speak.
 | `PORT` | no | `3000` | HTTP and WebSocket port |
 | `CORS_ORIGIN` | no | `http://localhost:5173` | Allowed browser origin (also checked on the WebSocket) |
 
-The client's `VITE_API_URL` stays empty in development (Vite proxies requests to the server). Set it when the
-frontend is hosted separately from the API.
+The client's `VITE_API_URL` stays empty in development (Vite proxies requests to the server). For production,
+set it to `https://api.speech-to-text.fasilv.in` in the frontend host's build settings (or in a local, gitignored
+`client/.env.production`).
 
 ## Database
 

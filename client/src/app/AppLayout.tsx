@@ -12,7 +12,7 @@ export function AppLayout() {
   return (
     <div className="flex h-dvh bg-page text-fg">
       <Sidebar activeChatId={chatId} isOpen={isSidebarOpen} onClose={() => setSidebarOpen(false)} />
-      <main className="flex min-w-0 flex-1 flex-col bg-surface">
+      <main className="flex min-w-0 flex-1 flex-col">
         <ConversationView chatId={chatId} onOpenSidebar={() => setSidebarOpen(true)} />
       </main>
     </div>
