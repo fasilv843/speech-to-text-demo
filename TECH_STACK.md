@@ -1,20 +1,8 @@
-# Tech Stack: Real-time Speech to Text (Procucev Assignment)
+# Tech Stack: Real-time Speech to Text
 
 Setup, API and database details are in [README.md](README.md). This file records why the stack was chosen.
 
-## 1. What Procucev uses (researched 2026-11-29)
-
-| Layer | What we found |
-|---|---|
-| Marketing site (procucev.com) | React SPA built with Vite |
-| Product app (qua.procucev.com) | React on vinext (Cloudflare's Vite-based Next.js) |
-| Main backend | Node.js + Express on Cloudflare Workers, REST under `/api/*` |
-| AI service | Python FastAPI on Azure Container Apps |
-
-They use React and Node/Express, and no Angular. This project matches that: React + Vite on the frontend, and
-NestJS, which runs on Express by default, on the backend.
-
-## 2. Final stack
+## 1. Final stack
 
 | Concern | Choice | Version |
 |---|---|---|
@@ -30,11 +18,14 @@ NestJS, which runs on Express by default, on the backend.
 | ORM | TypeORM (`@nestjs/typeorm`) with the `pg` driver, schema through migrations | typeorm 1.1 |
 | Database | PostgreSQL 18 on Neon, also used for local development (no Docker) | — |
 
-## 3. Why these choices
+## 2. Why these choices
 
-- **`gemini-3.5-transcribe-live` instead of `gemini-3.1-flash-live-preview`.** The assignment mentions Gemini
-  Live 3.1. Google now marks that model as legacy, and it's conversational, so it would generate replies we'd
-  throw away. The transcribe model is a dedicated, low-latency speech-to-text Live model on the free tier. It
+- **TypeScript on both sides: React + Vite and NestJS.** One language across the stack, and types for the
+  WebSocket protocol and API shapes on both ends. NestJS runs on Express by default and adds modules,
+  dependency injection and a WebSocket gateway, which keep the server organised by feature.
+- **`gemini-3.5-transcribe-live` instead of `gemini-3.1-flash-live-preview`.** Gemini Live 3.1 is the usual
+  pick for live transcription, but Google now marks that model as legacy, and it's conversational, so it would
+  generate replies we'd throw away. The transcribe model is a dedicated, low-latency speech-to-text Live model on the free tier. It
   auto-detects mixed Hindi and English and streams partial and final text. The model ID is a setting
   (`GEMINI_TRANSCRIBE_MODEL`).
 - **Audio goes through the server, not browser → Gemini directly.** This keeps the API key server-side and
@@ -45,7 +36,7 @@ NestJS, which runs on Express by default, on the backend.
 - **uuid v7 primary keys.** Built into Postgres 18 (`uuidv7()`). They're time-ordered, so inserts don't fragment
   the index.
 
-## 4. Neon notes
+## 3. Neon notes
 
 - Only the connection string is needed: no API key or SDK.
 - Use `sslmode=verify-full`. The `pg` driver warns that `require` will change meaning in its next major version.

@@ -1,9 +1,9 @@
 # Speech to Text: real-time Hindi + English transcription
 
-A chat-style web app for the Procucev AI hiring assignment. You speak, possibly mixing Hindi and English. The
-transcript appears **live** while you talk. When you stop, you can edit it and send it. Every message is stored
-in PostgreSQL with how it was created (typed, voice, or voice edited), and Gemini replies to it. Chats are listed
-in a sidebar where you can create, rename and delete them.
+A chat-style web app, built as a test project for real-time multilingual speech to text. You speak, possibly
+mixing Hindi and English. The transcript appears **live** while you talk. When you stop, you can edit it and
+send it. Every message is stored in PostgreSQL with how it was created (typed, voice, or voice edited), and
+Gemini replies to it. Chats are listed in a sidebar where you can create, rename and delete them.
 
 **Live demo:** https://speech-to-text.fasilv.in
 
