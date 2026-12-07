@@ -45,7 +45,7 @@ export function Sidebar({ activeChatId, isOpen, onClose }: SidebarProps) {
           <span className="rounded-xl bg-primary p-1.5 text-on-primary">
             <AudioLines className="size-5" />
           </span>
-          <span className="font-wide text-lg leading-none font-semibold tracking-tight">Speech to Text</span>
+          <span className="font-wide text-lg leading-none font-semibold tracking-tight">Speech to Text v2</span>
         </div>
 
         <div className="px-3 pb-4">
