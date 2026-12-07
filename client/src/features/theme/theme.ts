@@ -1,5 +1,6 @@
 import {
   DARK_MODE_QUERY,
+  THEME_COLOR_BY_MODE,
   THEME_PREFERENCES,
   THEME_STORAGE_KEY,
   type ResolvedTheme,
@@ -28,7 +29,9 @@ function resolve(choice: ThemePreference): ResolvedTheme {
 }
 
 function apply() {
-  document.documentElement.dataset.theme = resolve(preference)
+  const resolved = resolve(preference)
+  document.documentElement.dataset.theme = resolved
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR_BY_MODE[resolved])
 }
 
 // "System" follows the operating system live, e.g. when it switches to dark at sunset.
