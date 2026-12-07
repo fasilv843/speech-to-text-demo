@@ -11,6 +11,7 @@ export interface Message {
   voiceTranscript: string | null
   voiceDurationMs: number | null
   voiceLanguage: string | null
+  hasRecording: boolean // the original voice recording can be played back
   createdAt: string
   updatedAt: string
 }
@@ -20,6 +21,7 @@ export interface CreateMessageInput {
   voiceTranscript?: string
   voiceDurationMs?: number
   voiceLanguage?: string
+  voiceRecordingIds?: string[] // from the transcription socket's "done" event
 }
 
 // Response of send / edit: the user message plus the assistant reply (or why it failed).

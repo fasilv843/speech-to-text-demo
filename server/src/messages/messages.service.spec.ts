@@ -7,19 +7,34 @@ import type { Repository } from 'typeorm';
 import type { AssistantService } from '../assistant/assistant.service.js';
 import type { Chat } from '../chats/chat.entity.js';
 import type { ChatsService } from '../chats/chats.service.js';
+import type { VoiceRecordingsService } from '../transcription/voice-recordings.service.js';
 import type { Message } from './message.entity.js';
 import { MessagesService } from './messages.service.js';
 
 const chat = { id: 'chat-1', name: null } as Chat;
 
 function setup() {
+  const save = vi.fn((message: Message) =>
+    Promise.resolve(Object.assign(message, { id: message.id ?? 'new-id' })),
+  );
+  const manager = { save };
   const repository = {
     create: vi.fn((data: Partial<Message>) => data as Message),
-    save: vi.fn((message: Message) => Promise.resolve(message)),
+    save,
     find: vi.fn().mockResolvedValue([]),
     findOne: vi.fn(),
     findOneBy: vi.fn(),
     delete: vi.fn().mockResolvedValue({ affected: 1 }),
+    manager: {
+      transaction: vi.fn((work: (m: typeof manager) => unknown) =>
+        work(manager),
+      ),
+    },
+  };
+  const recordings = {
+    linkToMessage: vi.fn().mockResolvedValue(0),
+    messageIdsWithRecordings: vi.fn().mockResolvedValue(new Set()),
+    getAudio: vi.fn().mockResolvedValue(null),
   };
   const chats = {
     findOne: vi.fn().mockResolvedValue(chat),
@@ -32,8 +47,9 @@ function setup() {
     repository as unknown as Repository<Message>,
     chats as unknown as ChatsService,
     assistant as unknown as AssistantService,
+    recordings as unknown as VoiceRecordingsService,
   );
-  return { repository, chats, assistant, service };
+  return { repository, manager, chats, assistant, recordings, service };
 }
 
 describe('MessagesService', () => {
@@ -89,6 +105,40 @@ describe('MessagesService', () => {
       await expect(
         service.send('chat-1', { content: 'hi', voiceDurationMs: 1000 }),
       ).rejects.toThrow(BadRequestException);
+      await expect(
+        service.send('chat-1', { content: 'hi', voiceRecordingIds: ['r1'] }),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('links the recordings to the new message in the same transaction', async () => {
+      const { service, manager, recordings } = setup();
+      recordings.linkToMessage.mockResolvedValue(2);
+
+      const { userMessage } = await service.send('chat-1', {
+        content: 'hello',
+        voiceTranscript: 'hello',
+        voiceRecordingIds: ['r1', 'r2'],
+      });
+
+      expect(recordings.linkToMessage).toHaveBeenCalledWith(
+        manager,
+        ['r1', 'r2'],
+        'new-id',
+      );
+      expect(userMessage.hasRecording).toBe(true);
+    });
+
+    it('still sends the message when no recording could be linked', async () => {
+      const { service } = setup();
+
+      const result = await service.send('chat-1', {
+        content: 'hello',
+        voiceTranscript: 'hello',
+        voiceRecordingIds: ['expired'],
+      });
+
+      expect(result.userMessage.hasRecording).toBe(false);
+      expect(result.assistantMessage?.hasRecording).toBe(false);
     });
 
     it('sends recent history oldest first to the assistant', async () => {
@@ -118,6 +168,38 @@ describe('MessagesService', () => {
       expect(result.userMessage.content).toBe('hello');
       expect(result.assistantMessage).toBeNull();
       expect(result.replyError).toEqual(expect.any(String));
+    });
+  });
+
+  describe('listForChat', () => {
+    it('marks the voice messages that have a recording', async () => {
+      const { service, repository, recordings } = setup();
+      repository.find.mockResolvedValue([
+        { id: 'm1', messageType: 'voice' },
+        { id: 'm2', messageType: 'text' },
+        { id: 'm3', messageType: 'voice_edited' },
+      ]);
+      recordings.messageIdsWithRecordings.mockResolvedValue(new Set(['m1']));
+
+      const messages = await service.listForChat('chat-1');
+
+      // Typed messages never have audio, so they are not looked up.
+      expect(recordings.messageIdsWithRecordings).toHaveBeenCalledWith([
+        'm1',
+        'm3',
+      ]);
+      expect(messages.map((m) => m.hasRecording)).toEqual([true, false, false]);
+    });
+  });
+
+  describe('getRecording', () => {
+    it('throws NotFound when the message has no recording', async () => {
+      const { service, repository } = setup();
+      repository.findOneBy.mockResolvedValue({ id: 'm1', chatId: 'chat-1' });
+
+      await expect(service.getRecording('chat-1', 'm1')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 

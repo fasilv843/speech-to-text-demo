@@ -12,6 +12,7 @@ import { GEMINI_CLIENT } from './../src/gemini/gemini.module.js';
 import { HealthModule } from './../src/health/health.module.js';
 import { Message } from './../src/messages/message.entity.js';
 import { MessagesModule } from './../src/messages/messages.module.js';
+import { VoiceRecording } from './../src/transcription/voice-recording.entity.js';
 
 // HTTP-layer tests (routing, validation, status codes). Repositories and Gemini are
 // replaced, so these tests never touch the real database or the Gemini API.
@@ -52,6 +53,23 @@ const messageRepository = {
     Promise.resolve({ id: MESSAGE_ID, ...message }),
   delete: () => Promise.resolve({ affected: 1 }),
 };
+// The transaction in send() uses the same fake for saving and linking recordings.
+const transactionManager = {
+  save: messageRepository.save,
+  update: () => Promise.resolve({ affected: 1 }),
+};
+Object.assign(messageRepository, {
+  manager: {
+    transaction: (work: (manager: unknown) => unknown) =>
+      work(transactionManager),
+  },
+});
+
+// No recordings are stored.
+const voiceRecordingRepository = {
+  find: () => Promise.resolve([]),
+  delete: () => Promise.resolve({ affected: 0 }),
+};
 
 describe('API (e2e)', () => {
   let app: INestApplication<App>;
@@ -69,6 +87,8 @@ describe('API (e2e)', () => {
       .useValue(chatRepository)
       .overrideProvider(getRepositoryToken(Message))
       .useValue(messageRepository)
+      .overrideProvider(getRepositoryToken(VoiceRecording))
+      .useValue(voiceRecordingRepository)
       .overrideProvider(GEMINI_CLIENT)
       .useValue({})
       .overrideProvider(AssistantService)
@@ -147,6 +167,35 @@ describe('API (e2e)', () => {
         role: 'user',
         messageType: 'text',
       });
+    });
+
+    it('POST links voice recordings and reports hasRecording', async () => {
+      const res = await http()
+        .post(messagesUrl)
+        .send({
+          content: 'hello',
+          voiceTranscript: 'hello',
+          voiceRecordingIds: [OTHER_MESSAGE_ID],
+        })
+        .expect(201);
+
+      expect(res.body.userMessage.hasRecording).toBe(true);
+      expect(res.body.assistantMessage.hasRecording).toBe(false);
+    });
+
+    it('POST rejects recording ids that are not UUIDs', () => {
+      return http()
+        .post(messagesUrl)
+        .send({
+          content: 'hello',
+          voiceTranscript: 'hello',
+          voiceRecordingIds: ['abc'],
+        })
+        .expect(400);
+    });
+
+    it('GET :id/recording returns 404 when the message has no recording', () => {
+      return http().get(`${messagesUrl}/${MESSAGE_ID}/recording`).expect(404);
     });
 
     it('POST rejects blank content', () => {

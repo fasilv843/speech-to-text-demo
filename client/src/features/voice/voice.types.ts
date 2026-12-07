@@ -5,4 +5,5 @@ export interface VoiceResult {
   transcript: string
   durationMs: number
   languageCode?: string
+  recordingId?: string // the audio saved by the server, kept if sent with the message
 }

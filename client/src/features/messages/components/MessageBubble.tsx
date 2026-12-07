@@ -2,12 +2,13 @@ import { Mic, Pencil } from 'lucide-react'
 import { CommonButton } from '../../../components/CommonButton'
 import { cx } from '../../../lib/cx'
 import { formatDuration } from '../../../lib/format'
-import { SpeakButton } from '../../speech/components/SpeakButton'
+import { AudioButton } from '../../speech/components/AudioButton'
 import type { SpeechTarget } from '../../speech/speech.types'
 import type { Message } from '../messages.types'
 
 interface MessageBubbleProps {
-  message: Pick<Message, 'role' | 'content' | 'messageType' | 'voiceTranscript' | 'voiceDurationMs'>
+  message: Pick<Message, 'role' | 'content' | 'messageType' | 'voiceTranscript' | 'voiceDurationMs'> &
+    Partial<Pick<Message, 'hasRecording'>>
   onEdit?: () => void // only passed for the editable (last) user message
   speech?: SpeechTarget // only for saved messages (not the optimistic one being sent)
 }
@@ -48,7 +49,8 @@ export function MessageBubble({ message, onEdit, speech }: MessageBubbleProps) {
 
       {hasMeta && (
         <div className={cx('flex items-center gap-3 text-xs text-fg-muted', isUser && 'px-2')}>
-          {speech && <SpeakButton {...speech} />}
+          {speech && <AudioButton {...speech} kind="speech" />}
+          {speech && message.hasRecording && <AudioButton {...speech} kind="recording" />}
           <VoiceBadge message={message} />
           {onEdit && (
             <CommonButton variant="link" size="inline" onClick={onEdit} aria-label="Edit last message">

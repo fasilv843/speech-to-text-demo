@@ -47,6 +47,11 @@
   --color-focus: #3a36a8; /* focus outline */
   --color-backdrop: rgb(18 19 42 / 0.5); /* dims the page behind the mobile sidebar */
 
+  /* Scrollbar */
+  --color-scrollbar: #c3c7da;
+  --color-scrollbar-hover: #8e93b8;
+  --color-scrollbar-active: #595d80;
+
   /* Primary: indigo. Main actions and the user's messages */
   --color-primary: #3a36a8;
   --color-primary-hover: #2e2a8c;
@@ -166,7 +171,9 @@
     --color-danger-fg: #f7949c;
     --color-danger-line: #6b2a33;
 
-    color-scheme: dark;
+    --color-scrollbar: #3d416c;
+    --color-scrollbar-hover: #5a5f96;
+    --color-scrollbar-active: #7e83bd;
   }
 }
 
@@ -175,12 +182,63 @@
     color-scheme: light;
   }
 
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
   body {
     @apply bg-page font-sans text-fg antialiased;
   }
 
+  ::selection {
+    background-color: var(--color-primary-soft);
+    color: var(--color-fg);
+  }
+
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-focus;
+  }
+
+  /* WebKit/Blink scrollbar styled with the app theme. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-color: var(--color-scrollbar);
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-scrollbar-hover);
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--color-scrollbar-active);
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  /* Keep standard scrollbar-* properties scoped to engines without ::-webkit-scrollbar
+     (e.g. Firefox), because Chromium disables ::-webkit-scrollbar when scrollbar-color is set. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-scrollbar) transparent;
+    }
   }
 }
 

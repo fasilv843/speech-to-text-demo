@@ -1,4 +1,4 @@
-import { toWav } from './wav.js';
+import { pcmFromWav, toWav } from './wav.js';
 
 describe('toWav', () => {
   it('adds a 44-byte PCM header using the rate from the mime type', () => {
@@ -18,5 +18,17 @@ describe('toWav', () => {
     const existing = toWav(Buffer.alloc(100), 'audio/L16;rate=16000');
 
     expect(toWav(existing, 'audio/wav')).toBe(existing);
+  });
+});
+
+describe('pcmFromWav', () => {
+  it('returns the samples that toWav wrapped', () => {
+    const pcm = Buffer.from([1, 2, 3, 4]);
+
+    expect(pcmFromWav(toWav(pcm, 'audio/L16;rate=16000'))).toEqual(pcm);
+  });
+
+  it('rejects data that is not WAV', () => {
+    expect(() => pcmFromWav(Buffer.alloc(100))).toThrow();
   });
 });

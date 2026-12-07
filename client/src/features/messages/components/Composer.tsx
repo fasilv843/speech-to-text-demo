@@ -13,8 +13,12 @@ import type { CreateMessageInput } from '../messages.types'
 
 const MAX_TEXTAREA_HEIGHT_PX = 192
 
-// Voice details kept with the draft until it is sent or cleared.
-type VoiceDraft = Required<Pick<VoiceResult, 'transcript' | 'durationMs'>> & { languageCode?: string }
+// Voice details kept with the draft until it is sent or cleared. A draft can be built from
+// several recordings; their saved audio is linked to the message when it is sent.
+type VoiceDraft = Required<Pick<VoiceResult, 'transcript' | 'durationMs'>> & {
+  languageCode?: string
+  recordingIds: string[]
+}
 
 interface ComposerProps {
   // Rejects if sending failed; the draft is then restored.
@@ -35,6 +39,7 @@ export function Composer({ onSend, disabled = false }: ComposerProps) {
         transcript: joinText(prev?.transcript ?? '', result.transcript),
         durationMs: (prev?.durationMs ?? 0) + result.durationMs,
         languageCode: result.languageCode ?? prev?.languageCode,
+        recordingIds: [...(prev?.recordingIds ?? []), ...(result.recordingId ? [result.recordingId] : [])],
       }))
       textareaRef.current?.focus()
     },
@@ -67,6 +72,7 @@ export function Composer({ onSend, disabled = false }: ComposerProps) {
       input.voiceTranscript = sentVoice.transcript
       input.voiceDurationMs = Math.round(sentVoice.durationMs)
       if (sentVoice.languageCode) input.voiceLanguage = sentVoice.languageCode
+      if (sentVoice.recordingIds.length > 0) input.voiceRecordingIds = sentVoice.recordingIds
     }
 
     setDraft('')

@@ -10,6 +10,8 @@ export type MessageRole = (typeof MESSAGE_ROLES)[number];
 
 export const MESSAGE_CONTENT_MAX_LENGTH = 5000;
 export const VOICE_LANGUAGE_MAX_LENGTH = 20;
+// A draft can be built from several recordings (record, stop, record again).
+export const VOICE_RECORDINGS_MAX_PER_MESSAGE = 20;
 
 // How much of a chat is loaded / sent to the model as context.
 export const CHAT_MESSAGES_LIMIT = 500;

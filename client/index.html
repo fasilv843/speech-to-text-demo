@@ -5,7 +5,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <title>Speech to Text</title>
+    <meta name="theme-color" content="#f3f4f8" />
+    <title>Speech to Text V2</title>
 
     <!-- Anek (Ek Type): Latin, Devanagari and Malayalam cuts of one family, variable width and weight. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,6 +29,8 @@
         preference === 'dark' ||
         (preference !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
       document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      var themeColorMeta = document.querySelector('meta[name="theme-color"]')
+      if (themeColorMeta) themeColorMeta.setAttribute('content', dark ? '#12132a' : '#f3f4f8')
     </script>
   </head>
   <body>

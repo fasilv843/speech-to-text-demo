@@ -6,3 +6,9 @@ export type ThemePreference = (typeof THEME_PREFERENCES)[number]
 export type ResolvedTheme = 'light' | 'dark'
 
 export const DARK_MODE_QUERY = '(prefers-color-scheme: dark)'
+
+// Must match --color-page in index.css and the inline script in client/index.html.
+export const THEME_COLOR_BY_MODE: Record<ResolvedTheme, string> = {
+  light: '#f3f4f8',
+  dark: '#12132a',
+}

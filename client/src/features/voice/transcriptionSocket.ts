@@ -4,7 +4,8 @@ export interface TranscriptionSocketHandlers {
   onReady(): void
   onInterim(text: string): void
   onFinal(text: string, languageCode?: string): void
-  onDone(): void
+  // recordingId: the saved audio, to send with the message (missing if it wasn't saved).
+  onDone(recordingId?: string): void
   onError(message: string): void
 }
 
@@ -12,7 +13,7 @@ type ServerFrame =
   | { event: 'ready' }
   | { event: 'interim'; data: { text: string } }
   | { event: 'final'; data: { text: string; languageCode?: string } }
-  | { event: 'done' }
+  | { event: 'done'; data?: { recordingId?: string } }
   | { event: 'error'; data: { message: string } }
 
 export class TranscriptionSocket {
@@ -68,7 +69,7 @@ export class TranscriptionSocket {
       case 'final':
         return this.handlers.onFinal(frame.data.text, frame.data.languageCode)
       case 'done':
-        return this.handlers.onDone()
+        return this.handlers.onDone(frame.data?.recordingId)
       case 'error':
         return this.handlers.onError(frame.data.message)
     }
