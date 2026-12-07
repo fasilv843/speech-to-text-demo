@@ -10,15 +10,14 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ApiError, Modality, type GoogleGenAI } from '@google/genai';
 import { Repository } from 'typeorm';
+import { toWav, WAV_MIME_TYPE } from '../common/wav.js';
 import { GEMINI_CLIENT } from '../gemini/gemini.module.js';
 import type { Message } from '../messages/message.entity.js';
 import { MessageSpeech } from './message-speech.entity.js';
-import { toWav } from './wav.js';
 
 const DEFAULT_TTS_MODEL = 'gemini-3.8-flash-lite-tts';
 const DEFAULT_TTS_VOICE = 'Kore';
 const TTS_TIMEOUT_MS = 60_000;
-const WAV_MIME_TYPE = 'audio/wav';
 
 export const DAILY_LIMIT_MESSAGE =
   'Daily voice limit reached (free tier). Try again tomorrow.';

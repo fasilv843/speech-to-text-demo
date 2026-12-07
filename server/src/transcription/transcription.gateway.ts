@@ -11,18 +11,22 @@ import {
 import type { IncomingMessage } from 'node:http';
 import { WebSocket } from 'ws';
 import type { TranscriptionStream } from './live-transcription-stream.js';
+import { RecordingBuffer } from './recording-buffer.js';
 import {
   ClientEvent,
+  type DonePayload,
   ServerEvent,
   type StartPayload,
 } from './transcription.events.js';
 import { TranscriptionService } from './transcription.service.js';
+import { VoiceRecordingsService } from './voice-recordings.service.js';
 
 const MAX_AUDIO_CHUNK_CHARS = 64 * 1024; // ~100 ms of 16 kHz PCM16 is ~4.3 KB of base64
 const LANGUAGE_CODE_PATTERN = /^[a-z]{2,3}(-[A-Z]{2})?$/;
 const MAX_LANGUAGE_CODES = 5;
 
-// Streams browser microphone audio to Gemini Live and sends transcripts back.
+// Streams browser microphone audio to Gemini Live and sends transcripts back. The audio is
+// also kept and saved when the recording stops, so the message can be played back later.
 // One transcription stream per socket; the socket can record again after "done".
 @WebSocketGateway({ path: '/ws/transcribe' })
 export class TranscriptionGateway
@@ -30,11 +34,13 @@ export class TranscriptionGateway
 {
   private readonly logger = new Logger(TranscriptionGateway.name);
   private readonly streams = new Map<WebSocket, TranscriptionStream>();
+  private readonly recordings = new Map<WebSocket, RecordingBuffer>();
   private readonly starting = new Set<WebSocket>();
   private readonly allowedOrigin: string;
 
   constructor(
     private readonly transcription: TranscriptionService,
+    private readonly voiceRecordings: VoiceRecordingsService,
     config: ConfigService,
   ) {
     this.allowedOrigin = config.get<string>(
@@ -52,6 +58,7 @@ export class TranscriptionGateway
   handleDisconnect(client: WebSocket): void {
     this.streams.get(client)?.close();
     this.streams.delete(client);
+    this.recordings.delete(client); // a recording cut off by a disconnect is not saved
     this.starting.delete(client);
   }
 
@@ -83,6 +90,7 @@ export class TranscriptionGateway
         return;
       }
       this.streams.set(client, stream);
+      this.recordings.set(client, new RecordingBuffer());
       this.send(client, ServerEvent.Ready);
     } catch (err) {
       this.logger.error(
@@ -104,19 +112,53 @@ export class TranscriptionGateway
     if (typeof data !== 'string' || data.length > MAX_AUDIO_CHUNK_CHARS) {
       return;
     }
-    this.streams.get(client)?.sendAudio(data);
+    const stream = this.streams.get(client);
+    const recording = this.recordings.get(client);
+    // Audio past the recording limit (or malformed) is neither kept nor transcribed.
+    if (stream && recording?.append(data)) {
+      stream.sendAudio(data);
+    }
   }
 
   @SubscribeMessage(ClientEvent.Stop)
   async stop(@ConnectedSocket() client: WebSocket): Promise<void> {
     const stream = this.streams.get(client);
+    const recording = this.recordings.get(client);
     this.streams.delete(client);
+    this.recordings.delete(client);
     this.starting.delete(client); // cancels a start that is still connecting
     if (stream) {
       await stream.finish();
       stream.close();
     }
-    this.send(client, ServerEvent.Done);
+    const recordingId = await this.saveRecording(client, recording);
+    const done: DonePayload | undefined = recordingId
+      ? { recordingId }
+      : undefined;
+    this.send(client, ServerEvent.Done, done);
+  }
+
+  // Saving can fail without losing the transcript: "done" is then sent without an id.
+  private async saveRecording(
+    client: WebSocket,
+    recording: RecordingBuffer | undefined,
+  ): Promise<string | undefined> {
+    // Nobody is left to send it with a message if the socket closed while finishing.
+    if (
+      !recording ||
+      recording.isEmpty ||
+      client.readyState !== WebSocket.OPEN
+    ) {
+      return undefined;
+    }
+    try {
+      return await this.voiceRecordings.save(recording);
+    } catch (err) {
+      this.logger.error(
+        `Could not save voice recording: ${err instanceof Error ? err.message : String(err)}`,
+      );
+      return undefined;
+    }
   }
 
   private send(client: WebSocket, event: string, data?: unknown): void {

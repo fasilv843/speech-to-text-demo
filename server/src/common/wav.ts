@@ -1,3 +1,5 @@
+export const WAV_MIME_TYPE = 'audio/wav';
+
 const WAV_HEADER_BYTES = 44;
 const DEFAULT_SAMPLE_RATE = 24000;
 
@@ -9,8 +11,8 @@ function isWav(data: Buffer): boolean {
   );
 }
 
-// Gemini TTS returns either a WAV file or raw 16-bit mono PCM (e.g. "audio/L16;codec=pcm;rate=24000").
-// Browsers can't play raw PCM, so wrap it in a WAV header.
+// Wraps raw 16-bit mono PCM (e.g. "audio/L16;codec=pcm;rate=24000") in a WAV header,
+// because browsers can't play raw PCM. Data that is already WAV is returned unchanged.
 export function toWav(data: Buffer, mimeType: string): Buffer {
   if (isWav(data)) {
     return data;
@@ -38,4 +40,12 @@ export function toWav(data: Buffer, mimeType: string): Buffer {
   header.writeUInt32LE(data.length, 40);
 
   return Buffer.concat([header, data]);
+}
+
+// The PCM samples of a WAV made by toWav (which always writes a 44-byte header).
+export function pcmFromWav(wav: Buffer): Buffer {
+  if (!isWav(wav) || wav.length < WAV_HEADER_BYTES) {
+    throw new Error('Not a WAV file');
+  }
+  return wav.subarray(WAV_HEADER_BYTES);
 }

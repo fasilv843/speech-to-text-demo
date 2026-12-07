@@ -17,6 +17,16 @@ function micErrorMessage(err: unknown): string {
   return 'Could not start the microphone.'
 }
 
+function emptyRecording() {
+  return {
+    finalText: '',
+    startedAt: 0,
+    durationMs: 0,
+    languageCode: undefined as string | undefined,
+    recordingId: undefined as string | undefined,
+  }
+}
+
 interface UseVoiceTranscriptionOptions {
   // Called once per recording with the final transcript (also after an error, with what was heard).
   onComplete: (result: VoiceResult) => void
@@ -33,7 +43,7 @@ export function useVoiceTranscription({ onComplete }: UseVoiceTranscriptionOptio
   const socketRef = useRef<TranscriptionSocket | null>(null)
   const stopMicRef = useRef<StopRecording | null>(null)
   const autoStopRef = useRef<number | undefined>(undefined)
-  const recordingRef = useRef({ finalText: '', startedAt: 0, durationMs: 0, languageCode: undefined as string | undefined })
+  const recordingRef = useRef(emptyRecording())
   const onCompleteRef = useRef(onComplete)
   useEffect(() => {
     onCompleteRef.current = onComplete
@@ -48,7 +58,7 @@ export function useVoiceTranscription({ onComplete }: UseVoiceTranscriptionOptio
   }, [])
 
   const complete = useCallback(() => {
-    const { finalText: transcript, startedAt: began, durationMs, languageCode } = recordingRef.current
+    const { finalText: transcript, startedAt: began, durationMs, languageCode, recordingId } = recordingRef.current
     releaseResources()
     setStatus('idle')
     setFinalText('')
@@ -58,6 +68,7 @@ export function useVoiceTranscription({ onComplete }: UseVoiceTranscriptionOptio
       transcript,
       durationMs: durationMs || (began ? Date.now() - began : 0),
       languageCode,
+      recordingId,
     })
   }, [releaseResources])
 
@@ -81,7 +92,7 @@ export function useVoiceTranscription({ onComplete }: UseVoiceTranscriptionOptio
 
   const start = useCallback(() => {
     if (socketRef.current) return
-    recordingRef.current = { finalText: '', startedAt: 0, durationMs: 0, languageCode: undefined }
+    recordingRef.current = emptyRecording()
     setError(null)
     setStatus('connecting')
 
@@ -113,7 +124,10 @@ export function useVoiceTranscription({ onComplete }: UseVoiceTranscriptionOptio
         setFinalText(recordingRef.current.finalText)
         setInterimText('')
       },
-      onDone: complete,
+      onDone: (recordingId) => {
+        recordingRef.current.recordingId = recordingId
+        complete()
+      },
       onError: (message) => {
         setError(message)
         complete() // keep whatever was already transcribed
